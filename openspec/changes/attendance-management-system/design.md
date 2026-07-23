@@ -6,6 +6,7 @@
 - 後端：ASP.NET Core 10 MVC，C#
 - 資料庫：MSLocalDB v12（SQL Server LocalDB）
 - 前後端整合方式：Razor Pages 負責頁面渲染與初始資料注入，Vue 元件負責頁面內互動與非同步資料更新，兩者透過同站 RESTful API（`/api/**`）溝通
+- 執行直接使用 dotnet run 來啟動，frontend 與 Backend 在 local 本機系統中開發與測試
 
 目前無既有系統或資料，屬於 greenfield 專案，涉及 5 個 capability：`user-management`、`attendance-tracking`、`leave-management`、`overtime-management`、`approval-workflow`。
 
