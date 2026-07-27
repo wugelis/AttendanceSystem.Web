@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "首頁";
+}
+
+<div class="card-panel">
+    <h1 class="h4 mb-3">歡迎使用出缺勤管理系統</h1>
+    <p class="text-muted">請由左側選單進行打卡、請假、加班申請與簽核作業。</p>
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-primary" asp-controller="Attendance" asp-action="Index">前往打卡</a>
+        <a class="btn btn-outline-secondary" asp-controller="Leave" asp-action="Apply">申請請假</a>
+        <a class="btn btn-outline-secondary" asp-controller="Overtime" asp-action="Apply">申請加班</a>
+        <a class="btn btn-outline-secondary" asp-controller="Approvals" asp-action="Index">待簽核清單</a>
+    </div>
+</div>

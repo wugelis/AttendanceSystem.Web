@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Identity
+@using AttendanceSystem.Web.Models.Domain
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<div class="app-user-menu">
+@if (SignInManager.IsSignedIn(User))
+{
+    <span class="app-user-name">@User.Identity?.Name（@(User.IsInRole(AppRoles.Admin) ? "管理者" : "一般使用者")）</span>
+    <form class="app-logout-form" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+        <button type="submit" class="btn btn-link app-logout-btn">登出</button>
+    </form>
+}
+else
+{
+    <a asp-area="Identity" asp-page="/Account/Login">登入</a>
+}
+</div>

@@ -1,0 +1,64 @@
+@using Microsoft.AspNetCore.Antiforgery
+@using Microsoft.AspNetCore.Identity
+@using AttendanceSystem.Web.Models.Domain
+@inject IAntiforgery Antiforgery
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var csrfToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@csrfToken" />
+    <title>@ViewData["Title"] - 出缺勤管理系統</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <div class="app-shell">
+            <aside class="app-sidebar">
+                <div class="app-sidebar-brand">出缺勤管理系統</div>
+                <nav class="app-nav">
+                    <a asp-controller="Home" asp-action="Index">首頁</a>
+                    <a asp-controller="Attendance" asp-action="Index">打卡</a>
+                    <a asp-controller="Attendance" asp-action="History">出勤記錄</a>
+                    <a asp-controller="Leave" asp-action="Apply">申請請假</a>
+                    <a asp-controller="Leave" asp-action="History">假單記錄</a>
+                    <a asp-controller="Overtime" asp-action="Apply">申請加班</a>
+                    <a asp-controller="Overtime" asp-action="History">加班記錄</a>
+                    <div class="app-nav-section">簽核</div>
+                    <a asp-controller="Approvals" asp-action="Index">待簽核清單</a>
+                    <a asp-controller="Delegates" asp-action="Index">代理人設定</a>
+                    @if (User.IsInRole(AppRoles.Admin))
+                    {
+                        <div class="app-nav-section">管理者</div>
+                        <a asp-controller="Users" asp-action="Index">員工管理</a>
+                    }
+                </nav>
+            </aside>
+            <div class="app-main">
+                <header class="app-topbar">
+                    <span>@ViewData["Title"]</span>
+                    <partial name="_LoginPartial" />
+                </header>
+                <main class="app-content">
+                    @RenderBody()
+                </main>
+            </div>
+        </div>
+    }
+    else
+    {
+        <main class="app-content-anonymous">
+            @RenderBody()
+        </main>
+    }
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

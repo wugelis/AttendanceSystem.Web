@@ -1,0 +1,10 @@
+@using AttendanceSystem.Web.Models.Domain
+@{
+    ViewData["Title"] = "加班記錄";
+}
+
+<div id="app-overtime-history" data-is-admin="@User.IsInRole(AppRoles.Admin).ToString().ToLowerInvariant()"></div>
+
+@section Scripts {
+    <script type="module" src="~/js/dist/overtime-history.js" asp-append-version="true"></script>
+}

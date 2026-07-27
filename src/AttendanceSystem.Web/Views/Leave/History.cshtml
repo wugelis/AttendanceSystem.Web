@@ -1,0 +1,10 @@
+@using AttendanceSystem.Web.Models.Domain
+@{
+    ViewData["Title"] = "假單記錄";
+}
+
+<div id="app-leave-history" data-is-admin="@User.IsInRole(AppRoles.Admin).ToString().ToLowerInvariant()"></div>
+
+@section Scripts {
+    <script type="module" src="~/js/dist/leave-history.js" asp-append-version="true"></script>
+}

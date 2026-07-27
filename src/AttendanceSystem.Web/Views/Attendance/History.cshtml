@@ -1,0 +1,10 @@
+@using AttendanceSystem.Web.Models.Domain
+@{
+    ViewData["Title"] = "出勤記錄";
+}
+
+<div id="app-attendance-history" data-is-admin="@User.IsInRole(AppRoles.Admin).ToString().ToLowerInvariant()"></div>
+
+@section Scripts {
+    <script type="module" src="~/js/dist/attendance-history.js" asp-append-version="true"></script>
+}
