@@ -24,8 +24,15 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
     options.LoginPath = "/Identity/Account/Login";
     options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+#if DEBUG
+    options.Cookie.Path = "/";
+#else
+    options.Cookie.Path = "/AttendanceSystem.Web";
+#endif
+
 });
 
 builder.Services.AddControllersWithViews()
