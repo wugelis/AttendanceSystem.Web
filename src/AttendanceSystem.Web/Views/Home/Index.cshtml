@@ -1,3 +1,5 @@
+@using Microsoft.Extensions.Hosting
+@inject IHostEnvironment HostEnvironment
 @{
     ViewData["Title"] = "首頁";
 }
@@ -10,5 +12,8 @@
         <a class="btn btn-outline-secondary" asp-controller="Leave" asp-action="Apply">申請請假</a>
         <a class="btn btn-outline-secondary" asp-controller="Overtime" asp-action="Apply">申請加班</a>
         <a class="btn btn-outline-secondary" asp-controller="Approvals" asp-action="Index">待簽核清單</a>
+    </div>
+    <div>
+        <label>@(HostEnvironment.IsProduction() ? "正式環境" : "測試環境")</label>
     </div>
 </div>
