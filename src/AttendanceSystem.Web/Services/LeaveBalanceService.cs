@@ -11,10 +11,13 @@ public interface ILeaveBalanceService
     Task RestoreAsync(string userId, LeaveType leaveType, decimal hours, CancellationToken ct = default);
     Task AddCompensatoryHoursAsync(string userId, decimal hours, int sourceOvertimeRequestId, DateOnly expireDate, CancellationToken ct = default);
     Task ExpireOutdatedCompensatoryLeaveAsync(CancellationToken ct = default);
+    Task EnsureAnnualLeaveGrantedAsync(string userId, CancellationToken ct = default);
 }
 
-public class LeaveBalanceService(ApplicationDbContext db, TimeProvider timeProvider) : ILeaveBalanceService
+public class LeaveBalanceService(ApplicationDbContext db, TimeProvider timeProvider, AnnualLeaveOptions annualLeaveOptions) : ILeaveBalanceService
 {
+    private const decimal WorkHoursPerDay = 8m;
+
     public async Task<decimal> GetAvailableBalanceAsync(string userId, LeaveType leaveType, CancellationToken ct = default)
     {
         var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
@@ -31,11 +34,19 @@ public class LeaveBalanceService(ApplicationDbContext db, TimeProvider timeProvi
             return false;
         }
 
+        DateOnly? expireDate = null;
+        if (leaveType == LeaveType.Annual)
+        {
+            var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+            expireDate = new DateOnly(today.Year, 12, 31);
+        }
+
         db.LeaveBalances.Add(new LeaveBalance
         {
             UserId = userId,
             LeaveType = leaveType,
             Hours = -hours,
+            ExpireDate = expireDate,
         });
         await db.SaveChangesAsync(ct);
         return true;
@@ -86,5 +97,27 @@ public class LeaveBalanceService(ApplicationDbContext db, TimeProvider timeProvi
         {
             await db.SaveChangesAsync(ct);
         }
+    }
+
+    public async Task EnsureAnnualLeaveGrantedAsync(string userId, CancellationToken ct = default)
+    {
+        var today = DateOnly.FromDateTime(timeProvider.GetLocalNow().DateTime);
+        var yearEnd = new DateOnly(today.Year, 12, 31);
+
+        var alreadyGranted = await db.LeaveBalances.AnyAsync(b =>
+            b.UserId == userId && b.LeaveType == LeaveType.Annual && b.Hours > 0 && b.ExpireDate == yearEnd, ct);
+        if (alreadyGranted)
+        {
+            return;
+        }
+
+        db.LeaveBalances.Add(new LeaveBalance
+        {
+            UserId = userId,
+            LeaveType = LeaveType.Annual,
+            Hours = annualLeaveOptions.DaysPerYear * WorkHoursPerDay,
+            ExpireDate = yearEnd,
+        });
+        await db.SaveChangesAsync(ct);
     }
 }

@@ -20,7 +20,8 @@ public class UserManagementService(
     UserManager<ApplicationUser> userManager,
     ApplicationDbContext db,
     IPasswordGeneratorService passwordGenerator,
-    IEmailSenderService emailSender) : IUserManagementService
+    IEmailSenderService emailSender,
+    ILeaveBalanceService leaveBalanceService) : IUserManagementService
 {
     public async Task<List<UserSummaryDto>> GetAllAsync(CancellationToken ct = default)
     {
@@ -69,6 +70,7 @@ public class UserManagementService(
         var role = request.Role == AppRoles.Admin ? AppRoles.Admin : AppRoles.Employee;
         await userManager.AddToRoleAsync(user, role);
 
+        await leaveBalanceService.EnsureAnnualLeaveGrantedAsync(user.Id, ct);
         await emailSender.SendNewUserPasswordEmailAsync(user, temporaryPassword, ct);
 
         return (new UserOperationResult(true), user.Id);
