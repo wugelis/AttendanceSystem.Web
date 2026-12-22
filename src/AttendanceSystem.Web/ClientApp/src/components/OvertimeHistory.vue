@@ -26,7 +26,10 @@
           <td><span :class="badgeClass(r.status)">{{ statusLabel(r.status) }}</span></td>
           <td>{{ r.convertedLeaveHours ?? '—' }}</td>
           <td>
-            <button v-if="!allUsers && r.status === 'PendingApproval'" class="btn btn-sm btn-outline-danger" @click="withdraw(r.id)">撤回</button>
+            <div class="d-flex gap-1">
+              <button v-if="!allUsers && r.status === 'PendingApproval'" class="btn btn-sm btn-outline-danger" @click="withdraw(r.id)">撤回</button>
+              <button class="btn btn-sm btn-outline-primary" @click="showHistory(r.id)">簽核歷程</button>
+            </div>
           </td>
         </tr>
         <tr v-if="requests.length === 0">
@@ -34,18 +37,26 @@
         </tr>
       </tbody>
     </table>
+
+    <ApprovalHistoryModal ref="historyModal" />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
 import { api } from '../api.js';
+import ApprovalHistoryModal from './ApprovalHistoryModal.vue';
 
 const props = defineProps({ isAdmin: { type: Boolean, default: false } });
 
 const requests = ref([]);
 const error = ref('');
 const allUsers = ref(false);
+const historyModal = ref(null);
+
+function showHistory(id) {
+  historyModal.value.open('OvertimeRequest', id);
+}
 
 const statusLabels = { PendingApproval: '待簽核', Approved: '已核准', Rejected: '已駁回', Withdrawn: '已撤回' };
 function statusLabel(s) { return statusLabels[s] ?? s; }

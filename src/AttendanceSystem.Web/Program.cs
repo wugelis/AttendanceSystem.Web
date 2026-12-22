@@ -24,8 +24,15 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
     options.LoginPath = "/Identity/Account/Login";
     options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+#if DEBUG
+    options.Cookie.Path = "/";
+#else
+    options.Cookie.Path = "/AttendanceSystem.Web";
+#endif
+
 });
 
 builder.Services.AddControllersWithViews()
@@ -37,6 +44,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
 builder.Services.AddSingleton(sp =>
     new OvertimeConversionOptions(builder.Configuration.GetValue("OvertimeToCompensatoryLeaveRatio", 1.0m)));
+builder.Services.AddSingleton(sp =>
+    new AnnualLeaveOptions(builder.Configuration.GetValue("AnnualLeaveDaysPerYear", 14)));
 
 builder.Services.AddScoped<IPasswordGeneratorService, PasswordGeneratorService>();
 builder.Services.AddScoped<IEmailSenderService, SmtpEmailSenderService>();
@@ -48,6 +57,7 @@ builder.Services.AddScoped<ILeaveRequestService, LeaveRequestService>();
 builder.Services.AddScoped<IOvertimeRequestService, OvertimeRequestService>();
 builder.Services.AddScoped<IDelegateService, DelegateService>();
 builder.Services.AddHostedService<AttendanceAnomalyBackgroundService>();
+builder.Services.AddHostedService<AnnualLeaveGrantBackgroundService>();
 
 var app = builder.Build();
 

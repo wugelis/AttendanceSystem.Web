@@ -3,6 +3,18 @@ function getCsrfToken() {
   return meta ? meta.getAttribute('content') : '';
 }
 
+function getAppBase() {
+  const meta = document.querySelector('meta[name="app-base"]');
+  const base = meta ? meta.getAttribute('content') : '';
+  return base ? base.replace(/\/$/, '') : '';
+}
+
+const appBase = getAppBase();
+
+function resolveUrl(url) {
+  return `${appBase}${url}`;
+}
+
 async function request(method, url, body) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) {
@@ -12,7 +24,7 @@ async function request(method, url, body) {
     headers['X-CSRF-TOKEN'] = getCsrfToken();
   }
 
-  const response = await fetch(url, {
+  const response = await fetch(resolveUrl(url), {
     method,
     headers,
     credentials: 'same-origin',

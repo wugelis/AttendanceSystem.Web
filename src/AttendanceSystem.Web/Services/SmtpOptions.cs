@@ -12,3 +12,5 @@ public class SmtpOptions
 }
 
 public record OvertimeConversionOptions(decimal Ratio);
+
+public record AnnualLeaveOptions(int DaysPerYear);

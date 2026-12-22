@@ -28,8 +28,11 @@
           <td>{{ r.hours }}</td>
           <td><span :class="badgeClass(r.status)">{{ statusLabel(r.status) }}</span></td>
           <td>
-            <button v-if="!allUsers && r.status === 'PendingApproval'" class="btn btn-sm btn-outline-danger" @click="withdraw(r.id)">撤回</button>
-            <button v-if="!allUsers && r.status === 'Approved' && !r.cancelsLeaveRequestId" class="btn btn-sm btn-outline-secondary" @click="cancelLeave(r.id)">銷假</button>
+            <div class="d-flex gap-1">
+              <button v-if="!allUsers && r.status === 'PendingApproval'" class="btn btn-sm btn-outline-danger" @click="withdraw(r.id)">撤回</button>
+              <button v-if="!allUsers && r.status === 'Approved' && !r.cancelsLeaveRequestId" class="btn btn-sm btn-outline-secondary" @click="cancelLeave(r.id)">銷假</button>
+              <button class="btn btn-sm btn-outline-primary" @click="showHistory(r.id)">簽核歷程</button>
+            </div>
           </td>
         </tr>
         <tr v-if="requests.length === 0">
@@ -37,18 +40,26 @@
         </tr>
       </tbody>
     </table>
+
+    <ApprovalHistoryModal ref="historyModal" />
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
 import { api } from '../api.js';
+import ApprovalHistoryModal from './ApprovalHistoryModal.vue';
 
 const props = defineProps({ isAdmin: { type: Boolean, default: false } });
 
 const requests = ref([]);
 const error = ref('');
 const allUsers = ref(false);
+const historyModal = ref(null);
+
+function showHistory(id) {
+  historyModal.value.open('LeaveRequest', id);
+}
 
 const leaveTypeLabels = { Annual: '年假', Compensatory: '補休', Sick: '病假', Personal: '事假', Other: '其他' };
 function leaveTypeLabel(t) { return leaveTypeLabels[t] ?? t; }
